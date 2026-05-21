@@ -9,6 +9,7 @@ export default function StarrySky() {
       const stars = [];
       const shootingStars = [];
       const clouds = [];
+      const cursorSparkles = [];
 
       class Star {
         constructor(positionX, positionY) {
@@ -89,6 +90,61 @@ export default function StarrySky() {
         }
       }
 
+      class CursorSparkle {
+        constructor(positionX, positionY) {
+          this.positionX = positionX;
+          this.positionY = positionY;
+          this.velocityX = p.random(-1.2, 1.2);
+          this.velocityY = p.random(-1.8, -0.3);
+          this.maxLife = p.random(40, 70);
+          this.remainingLife = this.maxLife;
+          this.particleSize = p.random(1.5, 3);
+          this.rotation = p.random(p.TWO_PI);
+          this.rotationSpeed = p.random(-0.08, 0.08);
+          this.color = p.random([
+            [255, 255, 255],
+            [255, 220, 240],
+            [255, 245, 200],
+            [220, 230, 255],
+          ]);
+        }
+        update() {
+          this.positionX += this.velocityX;
+          this.positionY += this.velocityY;
+          this.velocityX *= 0.96;
+          this.velocityY *= 0.96;
+          this.velocityY += 0.04;
+          this.rotation += this.rotationSpeed;
+          this.remainingLife -= 1;
+        }
+        show() {
+          const lifeRatio = this.remainingLife / this.maxLife;
+          const alpha = lifeRatio * 255;
+          const [red, green, blue] = this.color;
+
+          p.push();
+          p.translate(this.positionX, this.positionY);
+          p.rotate(this.rotation);
+          p.noStroke();
+
+          p.fill(red, green, blue, alpha * 0.3);
+          p.ellipse(0, 0, this.particleSize * 5);
+
+          p.fill(red, green, blue, alpha);
+          p.ellipse(0, 0, this.particleSize);
+
+          p.stroke(red, green, blue, alpha);
+          p.strokeWeight(0.8);
+          const rayLength = this.particleSize * 3;
+          p.line(-rayLength, 0, rayLength, 0);
+          p.line(0, -rayLength, 0, rayLength);
+          p.pop();
+        }
+        isDone() {
+          return this.remainingLife <= 0;
+        }
+      }
+
       class Cloud {
         constructor(positionX, positionY) {
           this.positionX = positionX;
@@ -137,20 +193,6 @@ export default function StarrySky() {
         p.ellipse(centerX - 12, centerY - 8, 12);
         p.ellipse(centerX + 10, centerY + 5, 8);
         p.ellipse(centerX - 5, centerY + 12, 6);
-
-        p.fill(255, 100, 130);
-        p.ellipse(centerX - 18, centerY + 5, 8, 5);
-        p.ellipse(centerX + 8, centerY + 5, 8, 5);
-
-        p.stroke(80, 50, 60);
-        p.strokeWeight(1.5);
-        p.noFill();
-        p.arc(centerX - 6, centerY + 8, 10, 8, 0, p.PI);
-
-        p.noStroke();
-        p.fill(40, 30, 50);
-        p.ellipse(centerX - 14, centerY - 2, 4);
-        p.ellipse(centerX + 6, centerY - 2, 4);
       };
 
       p.setup = () => {
@@ -188,6 +230,22 @@ export default function StarrySky() {
         }
 
         drawMoon(p.width - 140, 130);
+
+        for (let sparkleSpawnIndex = 0; sparkleSpawnIndex < 2; sparkleSpawnIndex++) {
+          cursorSparkles.push(
+            new CursorSparkle(
+              p.mouseX + p.random(-6, 6),
+              p.mouseY + p.random(-6, 6)
+            )
+          );
+        }
+        for (let sparkleIndex = cursorSparkles.length - 1; sparkleIndex >= 0; sparkleIndex--) {
+          cursorSparkles[sparkleIndex].update();
+          cursorSparkles[sparkleIndex].show();
+          if (cursorSparkles[sparkleIndex].isDone()) {
+            cursorSparkles.splice(sparkleIndex, 1);
+          }
+        }
       };
 
       p.mousePressed = () => {
@@ -213,7 +271,6 @@ export default function StarrySky() {
   return (
     <>
       <div ref={containerRef} className="starry-sky-canvas" />
-      <div className="starry-sky-hint">クリックでお星さまが増えるよ ✦</div>
     </>
   );
 }
