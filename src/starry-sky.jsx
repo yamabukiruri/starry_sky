@@ -170,6 +170,7 @@ export default function StarrySky() {
       }
 
       const drawNightSky = () => {
+        p.strokeWeight(1);
         for (let pixelY = 0; pixelY < p.height; pixelY++) {
           const verticalRatio = pixelY / p.height;
           const red = p.lerp(20, 60, verticalRatio);
@@ -264,8 +265,17 @@ export default function StarrySky() {
       };
     };
 
-    const instance = new p5(sketch, containerRef.current);
-    return () => instance.remove();
+    const container = containerRef.current;
+    while (container.firstChild) {
+      container.removeChild(container.firstChild);
+    }
+    const instance = new p5(sketch, container);
+    return () => {
+      instance.remove();
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+    };
   }, []);
 
   return (
