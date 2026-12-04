@@ -21,3 +21,7 @@ http://localhost:5173 を開く。
 
 - [React](https://react.dev/) + [Vite](https://vitejs.dev/)
 - [p5.js](https://p5js.org/)（インスタンスモード）
+
+## 制作時期
+
+2026年5月
